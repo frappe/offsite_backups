@@ -5,6 +5,7 @@ import os.path
 
 import boto3
 import frappe
+from boto3.s3.transfer import TransferConfig
 from botocore.exceptions import ClientError
 from frappe import _
 from frappe.model.document import Document
@@ -193,4 +194,9 @@ def backup_to_s3():
 def upload_file_to_s3(filename, folder, conn, bucket):
 	destpath = os.path.join(folder, os.path.basename(filename))
 	print("Uploading file:", filename)
-	conn.upload_file(filename, bucket, destpath)  # Requires PutObject permission
+	# use_threads=False: background jobs run in a forked RQ work-horse; on Python 3.12+
+	# s3transfer's thread pool then fails with "cannot schedule new futures after
+	# interpreter shutdown" and no backup is uploaded.
+	conn.upload_file(
+		filename, bucket, destpath, Config=TransferConfig(use_threads=False)
+	)  # Requires PutObject permission
