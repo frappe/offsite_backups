@@ -57,6 +57,7 @@ class DropboxSettings(Document):
 @frappe.whitelist()
 def take_backup():
 	"""Enqueue longjob for taking backup to dropbox"""
+	frappe.only_for("System Manager")
 	enqueue(
 		"offsite_backups.offsite_backups.doctype.dropbox_settings.dropbox_settings.take_backup_to_dropbox",
 		queue="long",
@@ -321,6 +322,7 @@ def delete_older_backups(dropbox_client, folder_path, to_keep):
 
 @frappe.whitelist()
 def get_dropbox_authorize_url():
+	frappe.has_permission("Dropbox Settings", "write", throw=True)
 	app_details = get_dropbox_settings(redirect_uri=True)
 	dropbox_oauth_flow = dropbox.DropboxOAuth2Flow(
 		consumer_key=app_details["app_key"],
@@ -338,6 +340,7 @@ def get_dropbox_authorize_url():
 
 @frappe.whitelist()
 def dropbox_auth_finish():
+	frappe.has_permission("Dropbox Settings", "write", throw=True)
 	app_details = get_dropbox_settings(redirect_uri=True)
 	callback = frappe.form_dict
 	close = '<p class="text-muted">' + _("Please close this window") + "</p>"
