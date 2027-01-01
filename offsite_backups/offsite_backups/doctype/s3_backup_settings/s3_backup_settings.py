@@ -106,7 +106,7 @@ def take_backups_if(freq):
 
 
 @frappe.whitelist()
-def take_backups_s3(retry_count=0):
+def take_backups_s3(retry_count: int = 0):
 	frappe.only_for("System Manager")
 	try:
 		validate_file_size()
